@@ -1,0 +1,1 @@
+{ "version": 1, "projects": { "zoneless-app": { "architect": { "build": { "builder": "@angular/build:application", "options": { "browser": "src/main.ts" } } } } } }

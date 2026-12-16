@@ -1,0 +1,12 @@
+{
+  "name": "zone-app",
+  "dependencies": {
+    "@angular/core": "^19.2.0",
+    "chart-lib": "^2.0.0",
+    "old-zone-lib": "^1.0.0",
+    "clean-lib": "^1.0.0",
+    "not-installed-lib": "^1.0.0",
+    "rxjs": "^7.8.0",
+    "zone.js": "~0.15.0"
+  }
+}

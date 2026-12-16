@@ -1,0 +1,200 @@
+import type { Finding, ScanResult } from './types.js';
+import { RULES } from './rules/meta.js';
+
+export interface TextOptions {
+  color?: boolean;
+  /** Max findings shown per rule before "... and N more". 0 = all. */
+  limitPerRule?: number;
+  /** Hide info findings. */
+  hideInfo?: boolean;
+}
+
+const MODE_TEXT: Record<string, string> = {
+  zoneless: 'zoneless (provideZonelessChangeDetection)',
+  'zoneless-default': 'zoneless (Angular 21+ default)',
+  zone: 'zone.js',
+  unknown: 'unknown (no Angular version found)',
+};
+
+const GRADE_TEXT: Record<string, string> = {
+  ready: 'Ready',
+  almost: 'Almost ready',
+  'needs-work': 'Needs work',
+  'not-ready': 'Not ready',
+};
+
+export function formatText(result: ScanResult, opts: TextOptions = {}): string {
+  const c = colors(opts.color ?? false);
+  const limit = opts.limitPerRule ?? 10;
+  const { project, summary } = result;
+  const out: string[] = [];
+
+  out.push(c.bold(`${result.tool.name} v${result.tool.version}`));
+  out.push(
+    `Project: ${project.name ?? '(no name)'}` +
+      (project.angularVersion ? `  ${c.dim(`Angular ${project.angularVersion}`)}` : ''),
+  );
+  out.push('');
+  out.push(c.bold('Status'));
+  out.push(`  App change detection : ${MODE_TEXT[project.mode]}`);
+  out.push(`  zone.js for the app  : ${project.appLoadsZone ? c.yellow('loaded') : c.green('not loaded')}`);
+  out.push(`  zone.js for tests    : ${project.testsLoadZone ? c.yellow('loaded') : c.green('not loaded')}`);
+  if (project.hasZonelessProvider && project.appLoadsZone) {
+    out.push(c.dim('  zone.js is still loaded although the app runs zoneless. Remove it to ship less JavaScript.'));
+  }
+  out.push(`  Zoneless support     : ${zonelessSupport(project.angularMajor)}`);
+  out.push(`  Files scanned        : ${summary.files}`);
+  if (result.dependencies.scanned.length || result.dependencies.notInstalled.length) {
+    out.push(
+      `  Angular libraries    : ${result.dependencies.scanned.length} checked` +
+        (result.dependencies.notInstalled.length
+          ? c.dim(` (${result.dependencies.notInstalled.length} not installed, run npm install to check them)`)
+          : ''),
+    );
+  }
+
+  const visible = opts.hideInfo ? result.findings.filter((f) => f.severity !== 'info') : result.findings;
+  const groups = groupByRule(visible);
+  for (const [ruleId, list] of groups) {
+    const rule = RULES[ruleId];
+    const sev = rule.severity === 'error' ? c.red('error') : rule.severity === 'warning' ? c.yellow('warning') : c.cyan('info');
+    out.push('');
+    out.push(`${c.bold(`${ruleId} ${rule.title}`)}  ${sev}  ${c.dim(`(${list.length})`)}`);
+    const shown = limit > 0 ? list.slice(0, limit) : list;
+    for (const f of shown) {
+      out.push(`  ${c.cyan(location(f))}`);
+      out.push(`    ${f.message}`);
+      if (f.snippet) out.push(`    ${c.dim(f.snippet)}`);
+    }
+    if (shown.length < list.length) out.push(c.dim(`  ... and ${list.length - shown.length} more (use --all to see them)`));
+    out.push(`  ${c.green('Fix:')} ${rule.fix}`);
+  }
+
+  if (visible.length === 0) {
+    out.push('');
+    out.push(c.green('No problems found.'));
+  }
+
+  out.push('');
+  out.push(
+    `${c.bold('Score')} ${scoreColor(c, summary.score)(`${summary.score}/100`)}  ${bar(summary.score)}  ${GRADE_TEXT[summary.grade]}`,
+  );
+  out.push(
+    c.dim(`${summary.errors} errors, ${summary.warnings} warnings, ${summary.infos} info`),
+  );
+  const next = nextSteps(result);
+  if (next.length) {
+    out.push('');
+    out.push(c.bold('Next steps'));
+    next.forEach((s, i) => out.push(`  ${i + 1}. ${s}`));
+  }
+  return out.join('\n');
+}
+
+export function formatMarkdown(result: ScanResult): string {
+  const { project, summary } = result;
+  const out: string[] = [];
+  out.push(`## Zoneless readiness: ${summary.score}/100 (${GRADE_TEXT[summary.grade]})`);
+  out.push('');
+  out.push(`| | |`);
+  out.push(`|---|---|`);
+  out.push(`| Angular | ${project.angularVersion ?? 'unknown'} |`);
+  out.push(`| App change detection | ${MODE_TEXT[project.mode]} |`);
+  out.push(`| zone.js for the app | ${project.appLoadsZone ? 'loaded' : 'not loaded'} |`);
+  out.push(`| zone.js for tests | ${project.testsLoadZone ? 'loaded' : 'not loaded'} |`);
+  out.push(`| Zoneless support | ${zonelessSupport(project.angularMajor)} |`);
+  out.push(`| Findings | ${summary.errors} errors, ${summary.warnings} warnings, ${summary.infos} info |`);
+  for (const [ruleId, list] of groupByRule(result.findings)) {
+    const rule = RULES[ruleId];
+    out.push('');
+    out.push(`### ${ruleId} ${rule.title} (${rule.severity}, ${list.length})`);
+    out.push('');
+    for (const f of list.slice(0, 25)) out.push(`- \`${location(f)}\`: ${escapeMd(f.message)}`);
+    if (list.length > 25) out.push(`- ... and ${list.length - 25} more`);
+    out.push('');
+    out.push(`**Fix:** ${rule.fix}`);
+  }
+  out.push('');
+  out.push(`<sub>Generated by ${result.tool.name} v${result.tool.version}</sub>`);
+  return out.join('\n');
+}
+
+function nextSteps(result: ScanResult): string[] {
+  const steps: string[] = [];
+  const has = (id: string) => result.findings.some((f) => f.ruleId === id);
+  if (has('ZL001') || has('ZL002')) steps.push('Fix the errors first: they break for sure without zone.js.');
+  const major = result.project.angularMajor;
+  if (has('ZL003')) {
+    steps.push(
+      major !== null && major < 16
+        ? 'Call markForCheck() after each change from ZL003 (signals need Angular 16+).'
+        : 'Turn the fields from ZL003 into signals, or call markForCheck() after the change.',
+    );
+  }
+  if (has('ZL101') || has('ZL102')) steps.push('Check the flagged libraries for newer versions that support zoneless apps.');
+  if (has('ZL004')) steps.push('Move tests off fakeAsync/waitForAsync, then drop zone.js from the test polyfills.');
+  const p = result.project;
+  if (p.mode === 'zone' && major !== null && major < 20) {
+    steps.push(
+      `Angular ${major} cannot run zoneless in production. Upgrade with ng update, one major version at a time ` +
+        '(https://angular.dev/update-guide), to Angular 20.2 or newer. Fixing these findings now makes that switch easier.',
+    );
+  } else if (p.mode === 'zone' && !has('ZL001') && !has('ZL002')) {
+    steps.push(
+      major !== null && major >= 21
+        ? 'Remove zone.js from polyfills (and provideZoneChangeDetection, if used) and run the app.'
+        : 'Add provideZonelessChangeDetection() to your app config, remove zone.js from polyfills, and run the app.',
+    );
+  }
+  return steps;
+}
+
+/** What zoneless support this Angular major version has. */
+export function zonelessSupport(major: number | null): string {
+  if (major === null) return 'unknown (Angular version not found)';
+  if (major < 18) return `none in Angular ${major} (needs 20.2+, upgrade first)`;
+  if (major < 20) return `experimental in Angular ${major} (stable from 20.2)`;
+  if (major === 20) return 'stable from 20.2 (opt-in)';
+  return `default in Angular ${major}`;
+}
+
+function groupByRule(findings: Finding[]): Map<string, Finding[]> {
+  const m = new Map<string, Finding[]>();
+  for (const f of findings) {
+    const list = m.get(f.ruleId) ?? [];
+    list.push(f);
+    m.set(f.ruleId, list);
+  }
+  return m;
+}
+
+function location(f: Finding): string {
+  if (!f.line) return f.file;
+  return f.column ? `${f.file}:${f.line}:${f.column}` : `${f.file}:${f.line}`;
+}
+
+function bar(score: number): string {
+  const full = Math.round(score / 5);
+  return '█'.repeat(full) + '░'.repeat(20 - full);
+}
+
+function escapeMd(s: string): string {
+  return s.replace(/\|/g, '\\|');
+}
+
+type Paint = (s: string) => string;
+function colors(on: boolean) {
+  const wrap = (open: number, close: number): Paint => (s) => (on ? `\x1b[${open}m${s}\x1b[${close}m` : s);
+  return {
+    bold: wrap(1, 22),
+    dim: wrap(2, 22),
+    red: wrap(31, 39),
+    green: wrap(32, 39),
+    yellow: wrap(33, 39),
+    cyan: wrap(36, 39),
+  };
+}
+
+function scoreColor(c: ReturnType<typeof colors>, score: number): Paint {
+  return score >= 90 ? c.green : score >= 75 ? c.yellow : c.red;
+}

@@ -1,0 +1,60 @@
+{
+  "name": "ng-zoneless-doctor",
+  "version": "0.1.0",
+  "description": "Find what will break before you remove zone.js. Zoneless readiness scanner for Angular: hidden async state changes, NgZone APIs, zone-only tests and third-party libraries, with a readiness score.",
+  "type": "module",
+  "bin": {
+    "ng-zoneless-doctor": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "angular",
+    "zoneless",
+    "zone.js",
+    "signals",
+    "change-detection",
+    "migration",
+    "cli",
+    "linter",
+    "ngzone",
+    "audit"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "typescript": ">=5.4.0 <7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "vitest": "^5.1.2"
+  },
+  "author": "Aneesh S",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/white-devil1/ng-zoneless-doctor.git"
+  },
+  "homepage": "https://github.com/white-devil1/ng-zoneless-doctor#readme",
+  "bugs": "https://github.com/white-devil1/ng-zoneless-doctor/issues"
+}
