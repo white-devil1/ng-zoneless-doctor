@@ -1,0 +1,18 @@
+{
+  "name": "ng-zoneless-doctor-demo",
+  "private": true,
+  "description": "Sample Angular app to try ng-zoneless-doctor in the browser",
+  "scripts": {
+    "start": "ng-zoneless-doctor --fail-on none",
+    "doctor": "ng-zoneless-doctor --fail-on none",
+    "doctor:md": "ng-zoneless-doctor --format md --fail-on none",
+    "doctor:all": "ng-zoneless-doctor --all --fail-on none"
+  },
+  "dependencies": {
+    "@angular/core": "^19.2.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "ng-zoneless-doctor": "latest"
+  }
+}
