@@ -1,5 +1,7 @@
 # ng-zoneless-doctor
 
+[![npm](https://img.shields.io/npm/v/ng-zoneless-doctor)](https://www.npmjs.com/package/ng-zoneless-doctor) [![CI](https://github.com/white-devil1/ng-zoneless-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/white-devil1/ng-zoneless-doctor/actions/workflows/ci.yml) [![license](https://img.shields.io/npm/l/ng-zoneless-doctor)](LICENSE)
+
 **Find what will break before you remove zone.js from your Angular app.**
 
 ```bash

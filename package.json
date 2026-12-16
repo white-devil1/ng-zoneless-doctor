@@ -1,6 +1,6 @@
 {
   "name": "ng-zoneless-doctor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find what will break before you remove zone.js. Zoneless readiness scanner for Angular: hidden async state changes, NgZone APIs, zone-only tests and third-party libraries, with a readiness score.",
   "type": "module",
   "bin": {
