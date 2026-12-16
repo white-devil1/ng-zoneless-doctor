@@ -2,6 +2,8 @@
 
 [![npm](https://img.shields.io/npm/v/ng-zoneless-doctor)](https://www.npmjs.com/package/ng-zoneless-doctor) [![CI](https://github.com/white-devil1/ng-zoneless-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/white-devil1/ng-zoneless-doctor/actions/workflows/ci.yml) [![license](https://img.shields.io/npm/l/ng-zoneless-doctor)](LICENSE)
 
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/white-devil1/ng-zoneless-doctor/tree/main/examples/stackblitz-demo)
+
 **Find what will break before you remove zone.js from your Angular app.**
 
 ```bash
@@ -19,6 +21,7 @@ One command. No config, no ESLint setup, no build needed. It only reads your cod
 - [Do I need it? (quick check)](#do-i-need-it-quick-check)
 - [Which Angular versions are supported](#which-angular-versions-are-supported)
 - [Quick start](#quick-start)
+- [Try it online](#try-it-online)
 - [Step-by-step migration guide](#step-by-step-migration-guide)
 - [What it checks (all rules, with fixes)](#what-it-checks)
 - [Reading the report](#reading-the-report)
@@ -27,6 +30,7 @@ One command. No config, no ESLint setup, no build needed. It only reads your cod
 - [Do and don't](#do-and-dont)
 - [Limits](#limits)
 - [FAQ](#faq)
+- [Contributing](#contributing)
 
 ---
 
@@ -156,6 +160,12 @@ npx ng-zoneless-doctor --json > report.json       # for scripts
 ```
 
 Requires **Node.js 20 or newer**. Your project does not need to build.
+
+---
+
+## Try it online
+
+No install needed. [Open the demo on StackBlitz](https://stackblitz.com/github/white-devil1/ng-zoneless-doctor/tree/main/examples/stackblitz-demo): a small Angular app with common zoneless problems. The report runs when it opens. Fix something, run `npm start` again, and watch the score change.
 
 ---
 
@@ -478,6 +488,15 @@ No. zone.js is an Angular thing. This tool is only for Angular.
 
 - [Angular zoneless guide](https://angular.dev/guide/zoneless)
 - [Angular update guide](https://angular.dev/update-guide)
+
+## Contributing
+
+Found a false positive, a missed case, or have an idea for a new check? Contributions are very welcome, including your first open-source PR.
+
+- [Report a bug or false positive](https://github.com/white-devil1/ng-zoneless-doctor/issues/new?template=bug_false_positive.yml)
+- [Suggest a new rule](https://github.com/white-devil1/ng-zoneless-doctor/issues/new?template=new_rule.yml)
+- [Good first issues](https://github.com/white-devil1/ng-zoneless-doctor/labels/good%20first%20issue)
+- [How to contribute](CONTRIBUTING.md)
 
 ## License
 

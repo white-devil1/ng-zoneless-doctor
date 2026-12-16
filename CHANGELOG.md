@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Docs: contributing guide, issue templates and pull request template.
+- Docs: StackBlitz demo to try the tool in the browser.
+- Docs: "Try it online" and "Contributing" sections in the README.
+
+
 ## 0.1.1
 
 - README: npm version, CI and license badges.

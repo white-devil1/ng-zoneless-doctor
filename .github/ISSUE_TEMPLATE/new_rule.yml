@@ -1,0 +1,39 @@
+name: New rule idea
+description: Suggest a zoneless pitfall the tool should detect
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Know a pattern that breaks without zone.js? Share it here. If it becomes a rule, you'll be credited.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What breaks without zone.js?
+      description: Describe the pattern and what goes wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: bad
+    attributes:
+      label: Code that should be flagged
+      render: typescript
+    validations:
+      required: true
+  - type: textarea
+    id: good
+    attributes:
+      label: The fix
+      description: What the code should look like instead.
+      render: typescript
+  - type: textarea
+    id: links
+    attributes:
+      label: Links
+      description: Angular docs, issues or articles about this, if you have any.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Want to build it?
+      options:
+        - label: I'd like to send a pull request for this rule
