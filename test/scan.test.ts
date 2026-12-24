@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { computeScore, scan } from '../src/index.js';
-import type { Finding } from '../src/types.js';
+import type { Finding, ScanResult } from '../src/types.js';
 
 const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
 
@@ -149,5 +149,37 @@ describe('zonelessSupport', async () => {
     expect(zonelessSupport(20)).toContain('stable from 20.2');
     expect(zonelessSupport(22)).toBe('default in Angular 22');
     expect(zonelessSupport(null)).toContain('unknown');
+  });
+});
+
+describe('report summary', async () => {
+  const { formatMarkdown, formatText } = await import('../src/report.js');
+  const resultWith = (errors: number, warnings: number): ScanResult => ({
+    tool: { name: 'ng-zoneless-doctor', version: '0.0.0' },
+    project: {
+      root: '/tmp/app',
+      name: 'app',
+      angularVersion: '21.0.0',
+      angularMajor: 21,
+      appLoadsZone: false,
+      testsLoadZone: false,
+      hasZonelessProvider: true,
+      hasZoneProvider: false,
+      mode: 'zoneless',
+      polyfills: [],
+    },
+    findings: [],
+    dependencies: { scanned: [], notInstalled: [] },
+    summary: { files: 1, errors, warnings, infos: 0, score: 90, grade: 'almost' },
+  });
+
+  it('uses singular text for one error and one warning', () => {
+    expect(formatText(resultWith(1, 1))).toContain('1 error, 1 warning, 0 info');
+    expect(formatMarkdown(resultWith(1, 1))).toContain('1 error, 1 warning, 0 info');
+  });
+
+  it('keeps plural text for other counts', () => {
+    expect(formatText(resultWith(2, 0))).toContain('2 errors, 0 warnings, 0 info');
+    expect(formatMarkdown(resultWith(2, 0))).toContain('2 errors, 0 warnings, 0 info');
   });
 });
