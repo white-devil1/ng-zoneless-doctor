@@ -30,6 +30,7 @@ const NGZONE_STABILITY = new Set([
   'onStable',
   'onMicrotaskEmpty',
   'onUnstable',
+  'onError',
   'isStable',
   'hasPendingMacrotasks',
   'hasPendingMicrotasks',

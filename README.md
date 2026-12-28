@@ -272,7 +272,7 @@ Add the tool to CI (see below) so nobody brings zone-dependent code back.
 
 | Rule | Level | What it finds | How to fix |
 |---|---|---|---|
-| **ZL001** | error | `NgZone.onStable`, `onMicrotaskEmpty`, `onUnstable`, `isStable`, `hasPendingMacrotasks`, `hasPendingMicrotasks`, `NgZone.isInAngularZone()`, `NgZone.assertInAngularZone()` | `afterNextRender()` for DOM work; `ApplicationRef.whenStable()` to wait for the app |
+| **ZL001** | error | `NgZone.onStable`, `onMicrotaskEmpty`, `onUnstable`, `onError`, `isStable`, `hasPendingMacrotasks`, `hasPendingMicrotasks`, `NgZone.isInAngularZone()`, `NgZone.assertInAngularZone()` | `afterNextRender()` for DOM work; `ApplicationRef.whenStable()` to wait for the app; `ErrorHandler` for centralized error handling |
 | **ZL002** | error | The `Zone` global: `Zone.current`, `Zone.root`, `window.Zone`. Code guarded by `typeof Zone` is skipped. | Remove it, or guard with `typeof Zone !== 'undefined'` |
 | **ZL003** | warning | A component or directive field changed later (in a callback or after `await`) without telling Angular | `signal()`, or `markForCheck()` after the change |
 | **ZL004** | warning | `fakeAsync`, `tick`, `flush`, `flushMicrotasks`, `waitForAsync`, `discardPeriodicTasks`, `async` in tests | Test runner fake timers + `await fixture.whenStable()` |

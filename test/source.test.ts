@@ -134,6 +134,24 @@ function f(ngZone: NgZone) { return ngZone.isStable; }`;
     expect(run(code)).toEqual(['ZL001:2', 'ZL001:3']);
   });
 
+  it('flags NgZone.onError as a ZL001 error', () => {
+    const code = `import { NgZone, inject } from '@angular/core';
+function f(ngZone: NgZone) { ngZone.onError.subscribe(() => {}); }
+const errors = inject(NgZone).onError;`;
+    const findings = scanSource('/x/a.ts', 'a.ts', code, { isSpec: false }).findings;
+    expect(findings.map(f => [f.ruleId, f.severity, f.line, f.message])).toEqual([
+      ['ZL001', 'error', 2, 'NgZone.onError never emits without zone.js.'],
+      ['ZL001', 'error', 3, 'NgZone.onError never emits without zone.js.'],
+    ]);
+  });
+
+  it('does not flag unrelated onError properties', () => {
+    expect(run(`class A { start(zone: any) { zone.onError.subscribe(); } }`)).toEqual([]);
+    const code = `import { NgZone } from '@angular/core';
+function f(logger: any) { return logger.onError; }`;
+    expect(run(code)).toEqual([]);
+  });
+
   it('does not flag ApplicationRef.isStable', () => {
     const code = `import { NgZone, ApplicationRef } from '@angular/core';
 function f(appRef: ApplicationRef) { return appRef.isStable; }`;
