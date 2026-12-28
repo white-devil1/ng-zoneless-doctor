@@ -14,7 +14,7 @@ export const RULES: Record<string, RuleMeta> = {
     name: 'ngzone-stability-api',
     severity: 'error',
     title: 'NgZone stability API',
-    fix: 'Use afterNextRender() for DOM work (Angular 16.2+). To wait until the app settles, use ApplicationRef.whenStable() (Angular 19+).',
+    fix: 'Use afterNextRender() for DOM work (Angular 16.2+). To wait until the app settles, use ApplicationRef.whenStable() (Angular 19+). Use ErrorHandler for centralized error handling instead of NgZone.onError.',
   },
   ZL002: {
     id: 'ZL002',
